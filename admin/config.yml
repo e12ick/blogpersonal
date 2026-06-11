@@ -1,0 +1,41 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "static/img"
+public_folder: "/static/img"
+
+locale: "es"
+
+collections:
+  - name: "posts"
+    label: "Posts"
+    label_singular: "Post"
+    folder: "content/posts"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    editor:
+      preview: false
+    fields:
+      - { label: "Título", name: "title", widget: "string" }
+      - label: "Categoría"
+        name: "category"
+        widget: "select"
+        options:
+          - { label: "Infraestructura IT", value: "it" }
+          - { label: "Crypto & Trading", value: "cr" }
+          - { label: "Lecciones", value: "ln" }
+      - { label: "Extracto", name: "excerpt", widget: "text", hint: "Resumen corto que aparece en el feed (2-3 oraciones)" }
+      - { label: "Imagen de portada", name: "image", widget: "image", required: false, hint: "Opcional. Se muestra en la cabecera del post." }
+      - label: "Tiempo de lectura"
+        name: "readTime"
+        widget: "string"
+        default: "5 min"
+      - { label: "Publicado", name: "draft", widget: "boolean", default: false, hint: "Activa para publicar. Desactiva para guardar como borrador." }
+      - label: "Fecha"
+        name: "date"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "DD/MM/YYYY"
+        time_format: false
+      - { label: "Contenido", name: "body", widget: "markdown" }

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitácora de Erick</title>
+  <meta name="description" content="Anotaciones de un ingeniero de IT sobre infraestructura, automatización y mercados." />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Bitácora de Erick" />
+  <meta property="og:description" content="Anotaciones de un ingeniero de IT sobre infraestructura, automatización y mercados." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Marked.js for markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Netlify Identity -->
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #111318;
+      --bg2:      #181B22;
+      --bg3:      #1F232E;
+      --line:     #252A35;
+      --text:     #D9DDE8;
+      --dim:      #6B7385;
+      --mid:      #9CA3B5;
+      --accent:   #5B8FE8;
+      --tag-it:   #1D3A5F; --tag-it-t: #7EB3FF;
+      --tag-cr:   #1A3D2E; --tag-cr-t: #4ECFA0;
+      --tag-ln:   #3D2A1A; --tag-ln-t: #E09A55;
+      --serif:    'Fraunces', Georgia, serif;
+      --mono:     'JetBrains Mono', monospace;
+      --sans:     'Inter', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── MASTHEAD ── */
+    #masthead { border-bottom: 1px solid var(--line); padding: 0 2rem; }
+
+    .masthead-top {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.1rem 0; border-bottom: 1px solid var(--line);
+      max-width: 860px; margin: 0 auto;
+    }
+
+    .site-name {
+      font-family: var(--serif); font-weight: 700; font-size: 1.3rem;
+      color: var(--text); text-decoration: none; letter-spacing: -0.02em; cursor: pointer;
+    }
+
+    .masthead-meta {
+      font-family: var(--mono); font-size: 0.7rem; color: var(--dim);
+      letter-spacing: 0.06em; text-align: right;
+    }
+
+    .masthead-tagline {
+      max-width: 860px; margin: 0 auto; padding: 0.8rem 0;
+      font-family: var(--mono); font-size: 0.72rem; color: var(--dim);
+      letter-spacing: 0.05em; display: flex; gap: 2rem; flex-wrap: wrap;
+    }
+    .masthead-tagline span { color: var(--mid); }
+
+    /* ── FILTER BAR ── */
+    #filter-bar {
+      border-bottom: 1px solid var(--line); padding: 0 2rem;
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(17,19,24,0.94); backdrop-filter: blur(8px);
+    }
+
+    .filter-inner {
+      max-width: 860px; margin: 0 auto;
+      display: flex; gap: 0; overflow-x: auto;
+    }
+
+    .filter-btn {
+      padding: 0.7rem 1.1rem; font-family: var(--mono); font-size: 0.72rem;
+      letter-spacing: 0.06em; color: var(--dim); background: none; border: none;
+      border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s; text-transform: uppercase;
+    }
+    .filter-btn:hover { color: var(--mid); }
+    .filter-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+    /* ── MAIN ── */
+    #main { max-width: 860px; margin: 0 auto; padding: 0 2rem; min-height: 60vh; }
+
+    /* ── LOADING ── */
+    #loading {
+      display: flex; align-items: center; justify-content: center;
+      padding: 5rem 0; flex-direction: column; gap: 1rem;
+    }
+
+    .spinner {
+      width: 28px; height: 28px; border: 2px solid var(--line);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text { font-family: var(--mono); font-size: 0.72rem; color: var(--dim); letter-spacing: 0.06em; }
+
+    /* ── EMPTY / ERROR ── */
+    .empty-state {
+      padding: 5rem 0; text-align: center;
+    }
+    .empty-state p { color: var(--dim); font-size: 0.9rem; }
+    .empty-state a { color: var(--accent); text-decoration: none; }
+
+    /* ── POST LIST ── */
+    #post-list { padding-top: 0.5rem; }
+
+    .post-row {
+      display: grid; grid-template-columns: 80px 1fr; gap: 0;
+      border-bottom: 1px solid var(--line); cursor: pointer; transition: background 0.15s;
+    }
+    .post-row:hover { background: var(--bg2); }
+
+    .post-date-col {
+      padding: 2rem 1rem 1.8rem 0; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: flex-start;
+    }
+    .post-date-day {
+      font-family: var(--serif); font-size: 1.9rem; font-weight: 600;
+      line-height: 1; color: var(--dim);
+    }
+    .post-date-month {
+      font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.1em;
+      color: var(--dim); text-transform: uppercase; margin-top: 0.15rem;
+    }
+
+    .post-body-col { padding: 1.8rem 0 1.8rem 1.5rem; }
+
+    .post-tag {
+      display: inline-block; font-family: var(--mono); font-size: 0.65rem;
+      letter-spacing: 0.1em; text-transform: uppercase; padding: 0.18rem 0.55rem;
+      border-radius: 2px; margin-bottom: 0.65rem;
+    }
+    .tag-it { background: var(--tag-it); color: var(--tag-it-t); }
+    .tag-cr { background: var(--tag-cr); color: var(--tag-cr-t); }
+    .tag-ln { background: var(--tag-ln); color: var(--tag-ln-t); }
+
+    .post-title {
+      font-family: var(--serif); font-size: 1.25rem; font-weight: 600;
+      line-height: 1.3; color: var(--text); margin-bottom: 0.45rem; letter-spacing: -0.02em;
+    }
+    .post-excerpt { font-size: 0.88rem; color: var(--mid); line-height: 1.6; max-width: 580px; }
+
+    .post-footer { display: flex; align-items: center; gap: 1rem; margin-top: 0.8rem; }
+    .read-time { font-family: var(--mono); font-size: 0.65rem; color: var(--dim); letter-spacing: 0.05em; }
+    .read-link {
+      font-family: var(--mono); font-size: 0.68rem; color: var(--accent);
+      letter-spacing: 0.05em; opacity: 0; transition: opacity 0.15s;
+    }
+    .post-row:hover .read-link { opacity: 1; }
+
+    /* ── SINGLE POST ── */
+    #post-view { display: none; padding: 3rem 0 5rem; animation: fadeUp 0.3s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .back-btn {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--dim);
+      background: none; border: none; cursor: pointer; letter-spacing: 0.06em;
+      padding: 0; margin-bottom: 2.5rem; display: inline-flex; align-items: center;
+      gap: 0.4rem; transition: color 0.15s; text-transform: uppercase;
+    }
+    .back-btn:hover { color: var(--text); }
+
+    .pv-meta { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+    .pv-date { font-family: var(--mono); font-size: 0.72rem; color: var(--dim); letter-spacing: 0.06em; }
+
+    .pv-title {
+      font-family: var(--serif); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 700;
+      line-height: 1.2; letter-spacing: -0.03em; color: var(--text);
+      margin-bottom: 1.5rem; max-width: 680px;
+    }
+
+    .pv-cover {
+      width: 100%; max-height: 380px; object-fit: cover;
+      border-radius: 4px; margin-bottom: 2rem;
+      border: 1px solid var(--line);
+    }
+
+    /* Markdown body styles */
+    .pv-body { max-width: 660px; font-size: 1rem; line-height: 1.85; color: var(--mid); }
+    .pv-body p { margin-bottom: 1.3rem; }
+    .pv-body h2 {
+      font-family: var(--serif); font-size: 1.4rem; font-weight: 600;
+      color: var(--text); margin: 2.2rem 0 0.8rem; letter-spacing: -0.02em;
+    }
+    .pv-body h3 {
+      font-family: var(--serif); font-size: 1.15rem; font-weight: 600;
+      color: var(--text); margin: 1.8rem 0 0.6rem; letter-spacing: -0.02em;
+    }
+    .pv-body strong { color: var(--text); font-weight: 600; }
+    .pv-body em { font-style: italic; }
+    .pv-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .pv-body ul, .pv-body ol { padding-left: 1.4rem; margin-bottom: 1.3rem; }
+    .pv-body li { margin-bottom: 0.4rem; }
+    .pv-body blockquote {
+      border-left: 3px solid var(--accent); padding: 0.8rem 1.2rem;
+      margin: 1.5rem 0; background: var(--bg2); border-radius: 0 4px 4px 0;
+      color: var(--mid); font-style: italic;
+    }
+    .pv-body img {
+      max-width: 100%; border-radius: 4px; margin: 1.5rem 0;
+      border: 1px solid var(--line);
+    }
+    .pv-body code {
+      font-family: var(--mono); font-size: 0.85em;
+      background: var(--bg3); border: 1px solid var(--line);
+      padding: 0.15rem 0.4rem; border-radius: 3px; color: var(--tag-cr-t);
+    }
+    .pv-body pre {
+      background: var(--bg2); border: 1px solid var(--line);
+      border-left: 3px solid var(--accent); padding: 1.2rem 1.4rem;
+      border-radius: 4px; overflow-x: auto; margin-bottom: 1.3rem;
+    }
+    .pv-body pre code {
+      background: none; border: none; padding: 0;
+      font-size: 0.82rem; color: var(--text); line-height: 1.65;
+    }
+    .pv-body hr { border: none; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+    /* ── ABOUT STRIP ── */
+    #about-strip {
+      border-top: 1px solid var(--line); padding: 2.5rem 2rem; background: var(--bg2);
+    }
+    .about-inner {
+      max-width: 860px; margin: 0 auto;
+      display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;
+    }
+    .about-avatar {
+      width: 48px; height: 48px; border-radius: 50%; background: var(--bg3);
+      border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif); font-size: 1.2rem; color: var(--mid); flex-shrink: 0;
+    }
+    .about-text-sm { flex: 1; }
+    .about-text-sm strong { font-size: 0.9rem; color: var(--text); display: block; margin-bottom: 0.3rem; }
+    .about-text-sm p { font-size: 0.85rem; color: var(--dim); line-height: 1.6; }
+    .about-links { display: flex; gap: 0.7rem; align-items: center; flex-shrink: 0; flex-wrap: wrap; }
+    .about-link {
+      font-family: var(--mono); font-size: 0.7rem; color: var(--dim); text-decoration: none;
+      border: 1px solid var(--line); padding: 0.35rem 0.75rem; border-radius: 3px;
+      letter-spacing: 0.05em; transition: color 0.15s, border-color 0.15s; text-transform: uppercase;
+    }
+    .about-link:hover { color: var(--text); border-color: var(--mid); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--line); padding: 1.5rem 2rem;
+      max-width: 860px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.5rem;
+    }
+    footer p { font-family: var(--mono); font-size: 0.68rem; color: var(--dim); letter-spacing: 0.04em; }
+    footer a { color: var(--dim); text-decoration: none; }
+    footer a:hover { color: var(--mid); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      #main, #masthead, #filter-bar, #about-strip { padding-left: 1rem; padding-right: 1rem; }
+      .masthead-top { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+      .post-row { grid-template-columns: 56px 1fr; }
+      .post-body-col { padding-left: 1rem; }
+      .post-date-day { font-size: 1.4rem; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #post-view { animation: none; }
+      .spinner { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header id="masthead">
+  <div class="masthead-top">
+    <span class="site-name" onclick="showList()">Bitácora de Erick</span>
+    <div class="masthead-meta">Lima, Perú<br />IT · Crypto · Proyectos</div>
+  </div>
+  <div class="masthead-tagline">
+    Anotaciones de un ingeniero que construye cosas.
+    <span>Infraestructura · Automatización · Mercados</span>
+  </div>
+</header>
+
+<!-- FILTER BAR -->
+<nav id="filter-bar">
+  <div class="filter-inner">
+    <button class="filter-btn active" data-filter="all">Todos</button>
+    <button class="filter-btn" data-filter="it">Infraestructura IT</button>
+    <button class="filter-btn" data-filter="cr">Crypto & Trading</button>
+    <button class="filter-btn" data-filter="ln">Lecciones</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+  <div id="loading">
+    <div class="spinner"></div>
+    <span class="loading-text">Cargando posts...</span>
+  </div>
+  <div id="post-list" style="display:none"></div>
+  <div id="post-view"></div>
+</main>
+
+<!-- ABOUT -->
+<div id="about-strip">
+  <div class="about-inner">
+    <div class="about-avatar">E</div>
+    <div class="about-text-sm">
+      <strong>Erick</strong>
+      <p>Ingeniero de infraestructura IT con experiencia en virtualización, backup enterprise y cloud.
+         Escribo sobre lo que construyo, lo que aprendo y lo que sale mal.</p>
+    </div>
+    <div class="about-links">
+      <a href="mailto:tu@email.com" class="about-link">Email</a>
+      <a href="https://linkedin.com/in/tu-perfil" target="_blank" class="about-link">LinkedIn</a>
+      <a href="/admin/" class="about-link">Admin</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Bitácora de Erick · Lima, Perú</p>
+  <p>2026</p>
+</footer>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIGURACIÓN — edita solo estas 2 líneas
+// ══════════════════════════════════════════════
+const GITHUB_USER = 'TU_USUARIO_GITHUB';   // ← tu usuario de GitHub
+const GITHUB_REPO = 'TU_REPOSITORIO';      // ← nombre del repositorio
+// ══════════════════════════════════════════════
+
+const MONTHS_ES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+const TAG_META = {
+  it: { label: 'Infraestructura IT', cls: 'tag-it' },
+  cr: { label: 'Crypto & Trading',   cls: 'tag-cr' },
+  ln: { label: 'Lecciones',          cls: 'tag-ln' },
+};
+
+let ALL_POSTS = [];
+let currentFilter = 'all';
+
+// ── Parse front-matter from markdown files ──
+function parseFrontMatter(raw) {
+  const match = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!match) return { meta: {}, body: raw };
+
+  const meta = {};
+  match[1].split('\n').forEach(line => {
+    const i = line.indexOf(':');
+    if (i === -1) return;
+    const key = line.slice(0, i).trim();
+    const val = line.slice(i + 1).trim().replace(/^["']|["']$/g, '');
+    meta[key] = val;
+  });
+
+  return { meta, body: match[2] };
+}
+
+// ── Fetch post list from GitHub ──
+async function fetchPosts() {
+  const url = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/content/posts`;
+  try {
+    const res = await fetch(url, { headers: { Accept: 'application/vnd.github.v3+json' } });
+    if (!res.ok) throw new Error('No se pudo acceder al repositorio');
+    const files = await res.json();
+    const mdFiles = files.filter(f => f.name.endsWith('.md'));
+
+    const posts = await Promise.all(mdFiles.map(async f => {
+      const r = await fetch(f.download_url);
+      const raw = await r.text();
+      const { meta, body } = parseFrontMatter(raw);
+      return { ...meta, body, slug: f.name.replace('.md', '') };
+    }));
+
+    // Sort by date descending, filter out drafts (draft: false = published)
+    return posts
+      .filter(p => p.draft === 'false' || p.draft === false || p.draft === undefined)
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
+}
+
+// ── Format date ──
+function formatDate(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  return {
+    day:   String(d.getDate()).padStart(2, '0'),
+    month: MONTHS_ES[d.getMonth()],
+    full:  `${d.getDate()} ${MONTHS_ES[d.getMonth()]} ${d.getFullYear()}`
+  };
+}
+
+// ── Render post list ──
+function renderList(filter) {
+  currentFilter = filter;
+  const filtered = filter === 'all' ? ALL_POSTS : ALL_POSTS.filter(p => p.category === filter);
+
+  const container = document.getElementById('post-list');
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <p>No hay posts en esta categoría todavía.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(p => {
+    const tag = TAG_META[p.category] || TAG_META.it;
+    const { day, month } = formatDate(p.date);
+    return `
+      <div class="post-row" onclick="showPost('${p.slug}')">
+        <div class="post-date-col">
+          <span class="post-date-day">${day}</span>
+          <span class="post-date-month">${month}</span>
+        </div>
+        <div class="post-body-col">
+          <span class="post-tag ${tag.cls}">${tag.label}</span>
+          <p class="post-title">${p.title}</p>
+          <p class="post-excerpt">${p.excerpt || ''}</p>
+          <div class="post-footer">
+            <span class="read-time">${p.readTime || '5 min'} de lectura</span>
+            <span class="read-link">Leer →</span>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Show single post ──
+function showPost(slug) {
+  const post = ALL_POSTS.find(p => p.slug === slug);
+  if (!post) return;
+
+  const tag = TAG_META[post.category] || TAG_META.it;
+  const { full } = formatDate(post.date);
+  const html = marked.parse(post.body || '');
+  const cover = post.image
+    ? `<img class="pv-cover" src="${post.image}" alt="${post.title}" />`
+    : '';
+
+  document.getElementById('post-view').innerHTML = `
+    <button class="back-btn" onclick="showList()">← Volver al feed</button>
+    <div class="pv-meta">
+      <span class="post-tag ${tag.cls}">${tag.label}</span>
+      <span class="pv-date">${full}</span>
+    </div>
+    <h1 class="pv-title">${post.title}</h1>
+    ${cover}
+    <div class="pv-body">${html}</div>
+  `;
+
+  document.getElementById('post-list').style.display = 'none';
+  document.getElementById('post-view').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Show list ──
+function showList() {
+  document.getElementById('post-view').style.display = 'none';
+  document.getElementById('post-view').innerHTML = '';
+  document.getElementById('post-list').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Filter buttons ──
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    showList();
+    renderList(btn.dataset.filter);
+  });
+});
+
+// ── Netlify Identity redirect ──
+if (window.netlifyIdentity) {
+  window.netlifyIdentity.on('init', user => {
+    if (!user) {
+      window.netlifyIdentity.on('login', () => { document.location.href = '/admin/'; });
+    }
+  });
+}
+
+// ── Init ──
+(async () => {
+  const posts = await fetchPosts();
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('post-list').style.display = 'block';
+
+  if (posts === null) {
+    document.getElementById('post-list').innerHTML = `
+      <div class="empty-state">
+        <p>No se pudieron cargar los posts. Verifica la configuración del repositorio en <code>index.html</code>.</p>
+      </div>`;
+    return;
+  }
+
+  ALL_POSTS = posts;
+
+  if (posts.length === 0) {
+    document.getElementById('post-list').innerHTML = `
+      <div class="empty-state">
+        <p>Aún no hay posts publicados. <a href="/admin/">Entra al panel</a> para crear el primero.</p>
+      </div>`;
+    return;
+  }
+
+  renderList('all');
+})();
+</script>
+</body>
+</html>
